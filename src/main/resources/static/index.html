@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>FleetFlow | Controle de Frotas</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f3f5f9;
+            color: #1f2937;
+        }
+
+        header {
+            background: linear-gradient(135deg, #111827, #1e3a8a);
+            color: white;
+            padding: 32px 50px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 34px;
+        }
+
+        header p {
+            margin-top: 8px;
+            color: #dbeafe;
+        }
+
+        .container {
+            padding: 30px 50px;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .card, section {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 8px 20px #00000012;
+        }
+
+        .card {
+            padding: 22px;
+        }
+
+        .card h3 {
+            margin: 0;
+            color: #6b7280;
+            font-size: 15px;
+        }
+
+        .card strong {
+            display: block;
+            margin-top: 12px;
+            font-size: 32px;
+            color: #1e3a8a;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        section {
+            padding: 24px;
+        }
+
+        section h2 {
+            margin-top: 0;
+            color: #111827;
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 12px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 1px solid #d1d5db;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+
+        button {
+            margin-top: 10px;
+            padding: 12px 18px;
+            border: none;
+            border-radius: 10px;
+            background: #1e40af;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .secondary {
+            background: #374151;
+        }
+
+        .danger {
+            background: #dc2626;
+        }
+
+        .success {
+            background: #059669;
+        }
+
+        .full {
+            grid-column: 1 / 3;
+        }
+
+        .msg {
+            margin-top: 15px;
+            padding: 14px;
+            border-radius: 10px;
+            background: #eef2ff;
+            color: #1e3a8a;
+            display: none;
+            white-space: pre-wrap;
+        }
+
+        .erro {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .ok {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #e5e7eb;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        th {
+            background: #f9fafb;
+            color: #374151;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #6b7280;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>FleetFlow</h1>
+    <p>Sistema Modular de Gestão de Serviços — Controle de Frotas</p>
+</header>
+
+<div class="container">
+
+    <div class="dashboard">
+        <div class="card">
+            <h3>Veículos</h3>
+            <strong id="totalVeiculos">0</strong>
+        </div>
+
+        <div class="card">
+            <h3>Motoristas</h3>
+            <strong id="totalMotoristas">0</strong>
+        </div>
+
+        <div class="card">
+            <h3>Rotas</h3>
+            <strong id="totalRotas">0</strong>
+        </div>
+
+        <div class="card">
+            <h3>Viagens</h3>
+            <strong id="totalViagens">0</strong>
+        </div>
+    </div>
+
+    <div id="mensagemGlobal" class="msg"></div>
+
+    <div class="grid">
+
+        <section>
+            <h2>Cadastrar Veículo</h2>
+
+            <input id="placa" placeholder="Placa do veículo" value="ABC1234">
+            <input id="modelo" placeholder="Modelo" value="Fiat Strada">
+            <input id="ano" type="number" placeholder="Ano" value="2020">
+
+            <select id="statusVeiculo">
+                <option value="DISPONIVEL">Disponível</option>
+                <option value="EM_ROTA">Em rota</option>
+                <option value="MANUTENCAO">Manutenção</option>
+            </select>
+
+            <button onclick="cadastrarVeiculo()">Salvar Veículo</button>
+        </section>
+
+        <section>
+            <h2>Cadastrar Motorista</h2>
+
+            <input id="nomeMotorista" placeholder="Nome do motorista" value="João Silva">
+            <input id="cnh" placeholder="CNH" value="12345678900">
+
+            <select id="bloqueado">
+                <option value="false">Motorista liberado</option>
+                <option value="true">Motorista bloqueado</option>
+            </select>
+
+            <button onclick="cadastrarMotorista()">Salvar Motorista</button>
+        </section>
+
+        <section>
+            <h2>Cadastrar Rota</h2>
+
+            <input id="origem" placeholder="Origem" value="Nova Prata">
+            <input id="destino" placeholder="Destino" value="Veranópolis">
+            <input id="distanciaKm" type="number" placeholder="Distância em KM" value="35.5">
+
+            <button onclick="cadastrarRota()">Salvar Rota</button>
+        </section>
+
+        <section>
+            <h2>Agendar Viagem</h2>
+
+            <input id="veiculoId" type="number" placeholder="ID do veículo" value="1">
+            <input id="motoristaId" type="number" placeholder="ID do motorista" value="1">
+            <input id="rotaId" type="number" placeholder="ID da rota" value="1">
+
+            <input id="inicio" type="datetime-local" value="2026-06-15T08:00">
+            <input id="fim" type="datetime-local" value="2026-06-15T10:00">
+
+            <select id="tipoCusto">
+                <option value="NORMAL">Custo normal</option>
+                <option value="URGENTE">Custo urgente</option>
+            </select>
+
+            <button class="success" onclick="cadastrarViagem()">Agendar Viagem</button>
+        </section>
+
+        <section>
+            <h2>Consulta GPS</h2>
+
+            <select id="provedorGps">
+                <option value="ALPHA">GPS Alpha</option>
+                <option value="BETA">GPS Beta</option>
+            </select>
+
+            <input id="placaGps" placeholder="Placa do veículo" value="ABC1234">
+
+            <button onclick="consultarGps()">Localizar Veículo</button>
+
+            <div id="gpsResultado" class="msg"></div>
+        </section>
+
+        <section>
+            <h2>Demonstração de Regra de Negócio</h2>
+
+            <p>
+                O sistema impede que o mesmo veículo ou motorista seja agendado
+                em duas viagens no mesmo horário.
+            </p>
+
+            <button class="danger" onclick="testarConflito()">
+                Testar Conflito de Horário
+            </button>
+
+            <div id="erroNegocio" class="msg"></div>
+        </section>
+
+        <section class="full">
+            <h2>Viagens Agendadas</h2>
+
+            <button class="secondary" onclick="carregarDados()">Atualizar Dados</button>
+
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Veículo</th>
+                    <th>Motorista</th>
+                    <th>Origem</th>
+                    <th>Destino</th>
+                    <th>Status</th>
+                    <th>Custo</th>
+                </tr>
+                </thead>
+                <tbody id="tabelaViagens">
+                </tbody>
+            </table>
+        </section>
+
+    </div>
+</div>
+
+<footer>
+    Projeto Final — Sistema de Controle de Frotas com Spring Boot, JPA, SQLite e Padrões GoF
+</footer>
+
+<script>
+    const API = "";
+
+    const usuario = "admin";
+    const senha = "admin123";
+
+    function headers() {
+        return {
+            "Content-Type": "application/json",
+            "Authorization": "Basic " + btoa(usuario + ":" + senha)
+        };
+    }
+
+    function mostrarMensagem(texto, tipo = "ok") {
+        const div = document.getElementById("mensagemGlobal");
+
+        div.className = "msg " + tipo;
+        div.style.display = "block";
+        div.innerText = texto;
+
+        setTimeout(() => {
+            div.style.display = "none";
+        }, 5000);
+    }
+
+    function mostrarMensagemEm(id, texto, tipo = "ok") {
+        const div = document.getElementById(id);
+
+        div.className = "msg " + tipo;
+        div.style.display = "block";
+        div.innerText = texto;
+    }
+
+    async function request(url, metodo = "GET", body = null) {
+        const config = {
+            method: metodo,
+            headers: headers()
+        };
+
+        if (body) {
+            config.body = JSON.stringify(body);
+        }
+
+        const resposta = await fetch(API + url, config);
+        const texto = await resposta.text();
+
+        console.log("URL:", url);
+        console.log("Método:", metodo);
+        console.log("Status:", resposta.status);
+        console.log("Resposta:", texto);
+
+        let data = {};
+
+        try {
+            data = texto ? JSON.parse(texto) : {};
+        } catch (e) {
+            data = { erro: texto };
+        }
+
+        if (!resposta.ok) {
+            throw data;
+        }
+
+        return data;
+    }
+
+    async function cadastrarVeiculo() {
+        try {
+            const veiculo = {
+                placa: document.getElementById("placa").value,
+                modelo: document.getElementById("modelo").value,
+                ano: Number(document.getElementById("ano").value),
+                status: document.getElementById("statusVeiculo").value
+            };
+
+            await request("/api/veiculos", "POST", veiculo);
+            await carregarDados();
+
+            mostrarMensagem("Veículo cadastrado com sucesso!", "ok");
+        } catch (e) {
+            mostrarMensagem(e.erro || "Erro ao cadastrar veículo.", "erro");
+        }
+    }
+
+    async function cadastrarMotorista() {
+        try {
+            const motorista = {
+                nome: document.getElementById("nomeMotorista").value,
+                cnh: document.getElementById("cnh").value,
+                bloqueado: document.getElementById("bloqueado").value === "true"
+            };
+
+            await request("/api/motoristas", "POST", motorista);
+            await carregarDados();
+
+            mostrarMensagem("Motorista cadastrado com sucesso!", "ok");
+        } catch (e) {
+            mostrarMensagem(e.erro || "Erro ao cadastrar motorista.", "erro");
+        }
+    }
+
+    async function cadastrarRota() {
+        try {
+            const rota = {
+                origem: document.getElementById("origem").value,
+                destino: document.getElementById("destino").value,
+                distanciaKm: Number(document.getElementById("distanciaKm").value)
+            };
+
+            await request("/api/rotas", "POST", rota);
+            await carregarDados();
+
+            mostrarMensagem("Rota cadastrada com sucesso!", "ok");
+        } catch (e) {
+            mostrarMensagem(e.erro || "Erro ao cadastrar rota.", "erro");
+        }
+    }
+
+    async function cadastrarViagem() {
+        try {
+            const viagem = {
+                veiculoId: Number(document.getElementById("veiculoId").value),
+                motoristaId: Number(document.getElementById("motoristaId").value),
+                rotaId: Number(document.getElementById("rotaId").value),
+                inicio: document.getElementById("inicio").value + ":00",
+                fim: document.getElementById("fim").value + ":00",
+                tipoCusto: document.getElementById("tipoCusto").value
+            };
+
+            await request("/api/viagens", "POST", viagem);
+            await carregarDados();
+
+            mostrarMensagem("Viagem agendada com sucesso!", "ok");
+        } catch (e) {
+            mostrarMensagem(e.erro || "Erro ao cadastrar viagem.", "erro");
+        }
+    }
+
+    async function consultarGps() {
+        try {
+            const provedor = document.getElementById("provedorGps").value;
+            const placa = document.getElementById("placaGps").value;
+
+            const resposta = await request(`/api/gps/${provedor}/${placa}`);
+
+            mostrarMensagemEm("gpsResultado", resposta.resultado, "ok");
+        } catch (e) {
+            mostrarMensagemEm("gpsResultado", e.erro || "Erro ao consultar GPS.", "erro");
+        }
+    }
+
+    async function testarConflito() {
+        try {
+            const viagem = {
+                veiculoId: 1,
+                motoristaId: 1,
+                rotaId: 1,
+                inicio: "2026-06-15T09:00:00",
+                fim: "2026-06-15T11:00:00",
+                tipoCusto: "NORMAL"
+            };
+
+            await request("/api/viagens", "POST", viagem);
+
+            mostrarMensagemEm(
+                "erroNegocio",
+                "A viagem foi criada. Para demonstrar conflito, primeiro crie uma viagem das 08:00 às 10:00.",
+                "ok"
+            );
+        } catch (e) {
+            mostrarMensagemEm(
+                "erroNegocio",
+                e.erro || "Regra de negócio acionada.",
+                "erro"
+            );
+        }
+    }
+
+    async function carregarDados() {
+        try {
+            const veiculos = await request("/api/veiculos");
+            const motoristas = await request("/api/motoristas");
+            const rotas = await request("/api/rotas");
+            const viagens = await request("/api/viagens");
+
+            document.getElementById("totalVeiculos").innerText = veiculos.totalElements || 0;
+            document.getElementById("totalMotoristas").innerText = motoristas.totalElements || 0;
+            document.getElementById("totalRotas").innerText = rotas.totalElements || 0;
+            document.getElementById("totalViagens").innerText = viagens.totalElements || 0;
+
+            const tbody = document.getElementById("tabelaViagens");
+            tbody.innerHTML = "";
+
+            if (viagens.content && viagens.content.length > 0) {
+                viagens.content.forEach(v => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${v.id}</td>
+                            <td>${v.placaVeiculo}</td>
+                            <td>${v.motorista}</td>
+                            <td>${v.origem}</td>
+                            <td>${v.destino}</td>
+                            <td><span class="status">${v.status}</span></td>
+                            <td>R$ ${Number(v.custoEstimado).toFixed(2)}</td>
+                        </tr>
+                    `;
+                });
+            } else {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7">Nenhuma viagem cadastrada ainda.</td>
+                    </tr>
+                `;
+            }
+        } catch (e) {
+            console.error("Erro ao carregar dados:", e);
+        }
+    }
+
+    carregarDados();
+</script>
+
+</body>
+</html>
